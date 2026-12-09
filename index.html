@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rota Escolar — Uma aventura sobre rodas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+:root{--ink:#172a38;--cream:#fffaf0;--yellow:#ffc83d;--teal:#123d47;--muted:#758792}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#acd8e5;color:var(--ink);font-family:'DM Sans',sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}
+#game{position:fixed;inset:0}#hud{position:absolute;inset:0;pointer-events:none;padding:clamp(14px,3vw,34px);display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{display:flex;align-items:center;gap:11px;color:#143340}.brand-icon{width:44px;height:44px;border-radius:15px;background:#fff9e9;display:grid;place-items:center;box-shadow:0 6px 20px #33566422;font-size:23px}.brand b{font:800 17px Outfit,sans-serif;letter-spacing:-.3px}.brand small{display:block;font-size:10px;font-weight:700;letter-spacing:1.6px;color:#39616a;margin-top:2px}.route-card{padding:12px 17px;background:#fffaf0eF;border-radius:16px;box-shadow:0 8px 24px #31505d20;min-width:192px}.route-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;font-weight:800;color:#71838a}.route-value{font:700 15px Outfit,sans-serif;margin-top:3px}.stop-dots{display:flex;gap:6px;margin-top:9px}.dot{height:5px;border-radius:8px;flex:1;background:#d8e0dc}.dot.done{background:#45a783}.dot.active{background:var(--yellow)}
+.left-stack{position:absolute;left:clamp(14px,3vw,34px);top:50%;transform:translateY(-46%);display:flex;flex-direction:column;gap:12px}.info-card{background:#fffaf0ed;border-radius:16px;padding:12px 16px;box-shadow:0 8px 24px #31505d1c;min-width:110px}.info-card label{display:block;color:#809099;text-transform:uppercase;letter-spacing:1.3px;font-size:9px;font-weight:800}.info-card strong{display:block;font:700 23px Outfit,sans-serif;margin-top:2px}.info-card strong span{font:600 11px 'DM Sans';color:#6c7d82}.objective{max-width:225px;padding:13px 15px;border-radius:16px;background:#143d47ed;color:white;box-shadow:0 10px 24px #1c3e4633}.objective .eyebrow{font-size:9px;letter-spacing:1.4px;color:#9ec6b5;font-weight:800;text-transform:uppercase}.objective p{font-size:12px;line-height:1.45;margin:5px 0 0;font-weight:600}.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.controls-hint{background:#fffaf0ed;border-radius:14px;padding:10px 13px;color:#65777d;font-size:10px;font-weight:700;line-height:1.55;box-shadow:0 6px 20px #3356641c}.key{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;background:white;border:1px solid #dfe4df;border-radius:6px;color:#33484e;font-weight:800;font-size:10px;margin:0 2px}.speed-wrap{display:flex;align-items:flex-end;gap:12px;color:#153943}.speedometer{width:108px;height:108px;border-radius:50%;background:#fffaf0ed;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 8px 24px #31505d22;border:5px solid #ffffffaa}.speedometer strong{font:800 33px Outfit,sans-serif;line-height:1}.speedometer small{font-weight:800;font-size:9px;letter-spacing:1.8px;color:#78888b;margin-top:5px}.gear{font:800 10px Outfit,sans-serif;background:#143d47;color:#ffe08b;padding:7px 10px;border-radius:8px;margin-bottom:8px}.toast{position:absolute;left:50%;top:20%;transform:translate(-50%,-12px);padding:11px 18px;border-radius:30px;background:#123d47;color:#fff;font-size:12px;font-weight:800;opacity:0;transition:.25s;box-shadow:0 9px 24px #153d4740;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+#interaction{position:absolute;top:68%;left:50%;transform:translate(-50%,0);border-radius:15px;padding:12px 18px;background:#fffaf0f2;box-shadow:0 8px 24px #183a4233;text-align:center;opacity:0;transition:opacity .2s;white-space:nowrap}.interaction-title{font:700 14px Outfit}.interaction-sub{font-size:10px;font-weight:700;color:#687b80;margin-top:3px}.action-key{display:inline-block;background:var(--yellow);padding:3px 8px;border-radius:6px;margin-left:5px;color:#573d00}
+#start-screen,#end-screen{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#133a4735,#122f3a98);pointer-events:auto;transition:opacity .5s}.intro-card{width:min(440px,calc(100% - 34px));background:var(--cream);border-radius:26px;padding:27px 30px 25px;box-shadow:0 24px 70px #112c3955;position:relative;overflow:hidden}.intro-card:before{content:'';position:absolute;top:-75px;right:-60px;width:210px;height:210px;border-radius:50%;background:#ffe5a0;opacity:.65}.intro-card>*{position:relative}.pill{display:inline-block;background:#e8f2e9;color:#43836a;border-radius:20px;padding:6px 10px;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800}.intro-card h1{font:800 clamp(30px,8vw,42px)/.98 Outfit,sans-serif;letter-spacing:-1.5px;margin:16px 0 10px;color:#183541}.intro-card h1 em{font-style:normal;color:#e3a817}.intro-card p{font-size:13px;line-height:1.6;color:#677a7c;margin:0 0 16px}.mission{padding:12px 13px;background:#f2f4e9;border-radius:13px;font-size:11px;line-height:1.55;color:#506569;font-weight:600}.mission b{color:#193d47}.play-button{width:100%;margin-top:17px;border:0;border-radius:13px;background:#f5bd32;color:#253934;font:800 14px Outfit,sans-serif;padding:14px;cursor:pointer;box-shadow:0 5px 0 #d9a51f;transition:transform .15s,box-shadow .15s}.play-button:hover{transform:translateY(-2px);box-shadow:0 7px 0 #d9a51f}.play-button:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a51f}.fine{font-size:9px!important;text-align:center;margin:10px 0 0!important;color:#9aa3a0!important}.hidden{opacity:0!important;pointer-events:none!important}
+#touch-controls{position:absolute;inset:auto 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:0 18px 22px;pointer-events:none}.touch-group{display:flex;gap:9px;pointer-events:auto}.touch-btn{width:58px;height:58px;border:1px solid #ffffff91;border-radius:18px;background:#fffaf0d9;color:#173c46;font:800 22px Outfit,sans-serif;box-shadow:0 5px 14px #153d4733;touch-action:none;user-select:none}.touch-btn.action{width:66px;background:#ffca45;font-size:12px}.touch-btn:active,.touch-btn.down{background:#f4bd36;transform:scale(.94)}@media(max-width:700px){.brand small{display:none}.brand-icon{width:38px;height:38px}.brand b{font-size:14px}.route-card{min-width:148px;padding:10px 12px}.route-value{font-size:13px}.left-stack{top:45%;gap:8px}.info-card{padding:9px 11px;min-width:83px}.info-card strong{font-size:19px}.objective{max-width:175px;padding:10px 11px}.objective p{font-size:10px}.speedometer{width:79px;height:79px;border-width:4px}.speedometer strong{font-size:26px}.controls-hint{display:none}.speed-wrap{margin-bottom:86px}#touch-controls{display:flex}.bottom{align-items:flex-end}.toast{top:17%}#interaction{top:57%}}@media(min-width:701px){#touch-controls{display:none}}
+</style>
+</head>
+<body><div id="game"></div>
+<div id="hud">
+ <div class="top"><div class="brand"><div class="brand-icon">🚌</div><div><b>ROTA ESCOLAR</b><small>AVENTURA DE MOTORISTA</small></div></div><div class="route-card"><div class="route-label">Sua rota de hoje</div><div class="route-value" id="route-text">Garagem da escola</div><div class="stop-dots"><i class="dot active"></i><i class="dot"></i><i class="dot"></i></div></div></div>
+ <div class="left-stack"><div class="info-card"><label>Alunos a bordo</label><strong id="kids">0 <span>/ 3</span></strong></div><div class="objective"><div class="eyebrow">Próxima missão</div><p id="objective">Ligue o motor e siga até a primeira parada.</p></div></div>
+ <div class="toast" id="toast">Cinto afivelado! Vamos nessa.</div>
+ <div id="interaction"><div class="interaction-title" id="interaction-title">Parada escolar</div><div class="interaction-sub">Pare o ônibus e aperte <span class="action-key">E</span></div></div>
+ <div class="bottom"><div class="controls-hint"><span class="key">W</span><span class="key">↑</span> acelerar &nbsp; <span class="key">S</span><span class="key">↓</span> frear<br><span class="key">A</span><span class="key">D</span> virar &nbsp; <span class="key">E</span> embarcar / concluir</div><div class="speed-wrap"><div class="gear" id="gear">D · DRIVE</div><div class="speedometer"><strong id="speed">0</strong><small>KM/H</small></div></div></div>
+</div>
+<div id="start-screen"><div class="intro-card"><span class="pill">☀ &nbsp; Um dia especial</span><h1>Todo mundo<br><em>na escola!</em></h1><p>Hoje você é o motorista da turma. Dirija com cuidado, busque os alunos nas paradas e leve todo mundo em segurança para a escola.</p><div class="mission"><b>Sua missão</b><br>Busque 3 alunos em suas paradas e estacione no portão da escola. Lembre-se: para embarcar, o ônibus precisa estar parado!</div><button class="play-button" id="start-button">COMEÇAR A ROTA &nbsp; →</button><p class="fine">WASD / SETAS para dirigir · E para interagir</p></div></div>
+<div id="end-screen" class="hidden"><div class="intro-card"><span class="pill">★ &nbsp; Missão cumprida</span><h1>Turma<br><em>completa!</em></h1><p>Você levou todos em segurança para a escola. A turma já está pronta para mais um dia de descobertas!</p><div class="mission"><b>Motorista nota 10!</b><br>3 alunos chegaram bem e no horário. A próxima aventura começa amanhã.</div><button class="play-button" id="restart-button">DIRIGIR DE NOVO &nbsp; ↻</button></div></div>
+<div id="touch-controls"><div class="touch-group"><button class="touch-btn" data-key="a">◀</button><button class="touch-btn" data-key="d">▶</button></div><div class="touch-group"><button class="touch-btn" data-key="s">▼</button><button class="touch-btn" data-key="w">▲</button><button class="touch-btn action" data-key="e">EMBARCAR</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+const host=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#a9d8e5');scene.fog=new THREE.Fog('#a9d8e5',75,235);
+const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,350);
+scene.add(new THREE.HemisphereLight('#e7f7ff','#6b8255',2.25));const sun=new THREE.DirectionalLight('#fff1cd',3.3);sun.position.set(-45,65,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;sun.shadow.bias=-.0002;scene.add(sun);
+const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const grass=mat('#86ad71'),roadMat=mat('#424e50'),lineMat=mat('#f3e5a7'),sidewalk=mat('#d7d0b6'),yellow=mat('#f8c531'),black=mat('#222f32'),glass=new THREE.MeshStandardMaterial({color:'#9bd8e4',roughness:.22,metalness:.1}),white=mat('#fff9ec'),red=mat('#d86347'),green=mat('#497c58');
+function box(parent,x,y,z,sx,sy,sz,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(parent,x,y,z,r1,r2,h,material,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+// broad green roadside and a quiet two-lane road
+box(scene,0,-.52,-100,100,.9,330,grass,false);box(scene,0,-.12,-100,16,.22,330,sidewalk,false);box(scene,0,.01,-100,12,.12,330,roadMat,false);
+for(let z=59;z>-264;z-=9){box(scene,0,.085,z, .13,.025,4.2,lineMat,false)}
+for(const x of [-7.55,7.55])box(scene,x,.02,-100,.34,.15,330,white,false);
+// school campus at the starting end
+function building(x,z,w,d,h,color,kind='home'){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,h/2,0,w,h,d,mat(color),true);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,.9,4),mat(kind==='school'?'#d86f46':'#914e3e'));roof.rotation.y=Math.PI/4;roof.position.y=h+.35;roof.castShadow=true;g.add(roof);
+ if(kind==='school'){
+  box(g,0,h-.18,d/2+.025,w*.83,.32,.08,white);box(g,0,h-.18,d/2+.075,w*.73,.08,.08,mat('#325b62'));
+  for(let i=-1;i<=1;i++)box(g,i*w*.24,1.9,d/2+.07,.75,1.1,.08,glass);
+  box(g,0,.9,d/2+.08,1.25,1.8,.14,mat('#765645'));box(g,0,h+.25,d/2+.08,2.1,.27,.12,white);
+ }else for(let i=-1;i<=1;i++){box(g,i*w*.27,1.8,d/2+.06,.72,1.0,.08,glass);box(g,i*w*.27,2.32,d/2+.12,.8,.08,.06,white)}
+ return g;
+}
+building(-18,10,15,13,6.6,'#f2dfb6','school');building(22,-18,11,10,5.4,'#e9c2a0');building(-23,-58,12,10,5.5,'#b9d1a3');building(22,-103,12,11,5.7,'#e6d59d');building(-23,-147,13,11,5.7,'#ddb4a1');
+// classroom windows and front sign accent
+for(let z=-10;z>-200;z-=24){
+ for(const side of [-1,1]){
+  const x=side*(15+((Math.floor(-z/24)%2)*3));const trunk=cylinder(scene,x,.92,z,.32,.44,1.85,mat('#836344'),8);trunk.castShadow=true;
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),mat(['#648b5a','#73985e','#5c8053'][Math.floor(-z/24)%3]));crown.position.set(x,2.9,z);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);
+  if(z%48===-10){const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(.65,0),green);shrub.position.set(-x*.58,.55,z-7);shrub.scale.set(1.4,.8,.8);scene.add(shrub)}
+ }
+}
+// a second school marks the end of the morning route
+building(0,-219,19,14,7.2,'#f1dfb3','school');
+// bus-stop signs, benches and waiting pupils
+const stopData=[{z:-34,name:'Parada do Parque',color:'#e88956'},{z:-89,name:'Rua das Flores',color:'#7a9dce'},{z:-144,name:'Praça do Sol',color:'#bc77a1'}];
+const people=[];
+function makePerson(x,z,shirt){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,.83,0,.17,.2,.72,mat(shirt),10);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),mat('#e6b38d'));head.position.y=1.38;g.add(head);cylinder(g,-.08,.14,0,.08,.08,.28,black,8);cylinder(g,.08,.14,0,.08,.08,.28,black,8);const bag=box(g,.2,.7,.13,.26,.38,.16,mat('#f3c64f'));bag.rotation.z=-.12;people.push(g);return g}
+function signAt(x,z,label){cylinder(scene,x,1.15,z,.055,.06,2.3,mat('#56696a'),8);box(scene,x,2.45,z,.92,.75,.16,mat('#327b70'));const c=document.createElement('canvas');c.width=256;c.height=100;const ctx=c.getContext('2d');ctx.fillStyle='#327b70';ctx.fillRect(0,0,256,100);ctx.fillStyle='#fff9e8';ctx.font='bold 30px sans-serif';ctx.textAlign='center';ctx.fillText('BUS STOP',128,42);ctx.font='bold 18px sans-serif';ctx.fillText(label,128,73);const tex=new THREE.CanvasTexture(c);const face=new THREE.Mesh(new THREE.PlaneGeometry(.86,.64),new THREE.MeshBasicMaterial({map:tex}));face.position.set(x,2.45,z-.091);scene.add(face)}
+stopData.forEach((s,i)=>{signAt(6.7,s.z,s.name);box(scene,6.6,.38,s.z-2,2.9,.55,.72,mat('#ae885f'));box(scene,6.6,.7,s.z-2,2.9,.12,.72,mat('#efc66c'));makePerson(4.4,s.z-.7,['#e88956','#7395ca','#b96f9e'][i]);box(scene,5.2,.09,s.z-1,3.8,.04,5,mat('#dbc787'),false)});
+signAt(6.7,-207,'ESCOLA');
+// Build the little yellow bus from simple, readable 3D shapes
+const bus=new THREE.Group();scene.add(bus);bus.position.set(0,.02,25);
+box(bus,0,1.58,0,3.22,2.25,6.35,yellow);box(bus,0,2.92,-.52,3.12,1.12,4.82,yellow);box(bus,0,2.4,-3.11,2.9,1.22,.08,glass);
+box(bus,0,1.48,-3.2,2.5,.42,.12,mat('#e7a72b'));box(bus,0,.68,-3.24,2.7,.22,.11,black);
+for(const x of [-1.12,1.12])box(bus,x,1.1,-3.28,.34,.3,.1,white);
+for(const x of [-1.18,1.18]){box(bus,x,2.95,-.5,.08,.91,4.14,glass);box(bus,x,2.45,.95,.1,.76,1.07,yellow);for(let z=-2.05;z<.65;z+=.91)box(bus,x*1.005,2.94,z,.08,.76,.76,glass);box(bus,x,2.93,1.25,.1,.88,.72,glass);box(bus,x,1.58,-.6,.11,1.4,.09,mat('#e5a923'));}
+// black rubber bumpers, mirrors, roof lights
+box(bus,0,.62,3.2,2.8,.24,.18,black);box(bus,0,1.05,3.23,1.2,.25,.1,mat('#ddad33'));
+box(bus,0,2.88,3.2,2.3,.78,.09,glass);box(bus,0,1.83,3.2,1.05,1.05,.08,yellow);box(bus,0,1.28,3.26,.08,1.18,.06,mat('#d7a928'));
+for(const x of [-1.2,1.2]){box(bus,x,1.48,3.22,.3,.62,.1,red);box(bus,x,1.99,3.22,.24,.22,.11,mat('#e5b832'))}
+for(const x of [-1.18,1.18]){box(bus,x,3.52,-2.63,.32,.16,.28,mat('#e95040'));box(bus,x*1.49,2.68,-2.7,.32,.12,.42,black);box(bus,x*1.67,2.72,-2.67,.22,.28,.3,glass)}
+const wheelMeshes=[];for(const x of [-1.68,1.68])for(const z of [-2.05,2.05]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.56,.56,.34,18),black);tire.rotation.z=Math.PI/2;tire.position.set(x,.62,z);tire.castShadow=true;bus.add(tire);wheelMeshes.push(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.36,12),mat('#bfc5bd'));hub.rotation.z=Math.PI/2;hub.position.set(x,.62,z);bus.add(hub)}
+function sideLabel(x){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#153a42';ctx.font='900 48px sans-serif';ctx.textAlign='center';ctx.fillText('SCHOOL BUS',256,57);ctx.fillStyle='#7c6518';ctx.font='bold 21px sans-serif';ctx.fillText('ROTA ESCOLAR',256,94);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(2.15,.54),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.rotation.y=x<0?-Math.PI/2:Math.PI/2;m.position.set(x*1.63,1.72,.35);bus.add(m)}sideLabel(-1);sideLabel(1);
+// school frontage details and roadside flowers
+for(let i=0;i<5;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.15,8,7),mat(['#efcf67','#e88b79','#e7e1bc'][i%3]));f.position.set(-5+i*2,.24,16+Math.sin(i*2)*2);scene.add(f)}
+// Route and driving state
+const keys={};let started=false,won=false,speed=0,steer=0,progress=0,lastTime=0,toastTimer=0;
+let activeStop=0;const startZ=25,finishZ=-207;
+const $=s=>document.querySelector(s);
+function notify(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2100)}
+function updateHud(){const count=activeStop;$('#kids').innerHTML=`${count} <span>/ 3</span>`;document.querySelectorAll('.dot').forEach((d,i)=>{d.classList.toggle('done',i<count);d.classList.toggle('active',i===count&&i<3)});
+ if(count<3){$('#route-text').textContent=stopData[count].name;$('#objective').textContent=`Siga até ${stopData[count].name} e pare perto da placa para embarcar.`}
+ else{$('#route-text').textContent='Escola — portão principal';$('#objective').textContent='Todos a bordo! Continue até a escola e pare no portão.'}
+}
+function act(){if(!started||won)return;const target=activeStop<3?stopData[activeStop].z:finishZ;const close=Math.abs(bus.position.z-target)<8&&Math.abs(bus.position.x)<5.5;if(!close){notify('Chegue à parada indicada para interagir.');return}if(Math.abs(speed)>1.5){notify('Freie até parar completamente antes de embarcar.');return}if(activeStop<3){people[activeStop].visible=false;activeStop++;updateHud();notify('Aluno a bordo! Obrigado por dirigir com cuidado.');if(activeStop===3)setTimeout(()=>notify('Última parada: siga para a escola!'),900)}else{won=true;$('#end-screen').classList.remove('hidden');speed=0}}
+function onKey(e,down){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=down;if(down&&(k==='e'||k===' '))act()}
+addEventListener('keydown',e=>onKey(e,true));addEventListener('keyup',e=>onKey(e,false));
+document.querySelectorAll('.touch-btn').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;b.classList.add('down');if(k==='e')act()};const up=e=>{e.preventDefault();keys[k]=false;b.classList.remove('down')};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)});
+$('#start-button').onclick=()=>{started=true;$('#start-screen').classList.add('hidden');notify('Motor ligado! Boa rota, motorista.')};$('#restart-button').onclick=()=>location.reload();updateHud();
+// soft toy-like clouds give the route a bright morning sky
+for(let i=0;i<10;i++){const cloud=new THREE.Group();cloud.position.set((i%2?1:-1)*(26+(i%3)*7),22+(i%4)*2,-25-i*25);for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(2.4+(j%2)*.4,12,10),new THREE.MeshBasicMaterial({color:'#f4fbf7',transparent:true,opacity:.76}));puff.position.set((j-1.5)*2.1,(j%2)*.6,0);cloud.add(puff)}scene.add(cloud)}
+const lookTarget=new THREE.Vector3();
+function frame(time){requestAnimationFrame(frame);const dt=Math.min(.04,(time-lastTime)/1000||0);lastTime=time;
+ if(started&&!won){
+  const forward=keys.w||keys.arrowup,back=keys.s||keys.arrowdown,left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright;
+  if(forward)speed=Math.min(19,speed+9.5*dt);else if(back)speed=Math.max(-5,speed-15*dt);else if(Math.abs(speed)>0)speed=Math.sign(speed)*Math.max(0,Math.abs(speed)-2.4*dt);
+  const targetSteer=(left?-1:0)+(right?1:0);steer+=((targetSteer)-steer)*Math.min(1,dt*8);
+  const steeringPower=.35+Math.min(Math.abs(speed),14)*.3;bus.position.x+=steer*steeringPower*dt;
+  if(bus.position.x>5.3){bus.position.x=5.3;speed*=.94}if(bus.position.x< -5.3){bus.position.x=-5.3;speed*=.94}
+  bus.position.z-=speed*dt;bus.rotation.y=-steer*.055;
+  for(const w of wheelMeshes)w.rotation.x+=speed*dt*1.7;
+  const target=activeStop<3?stopData[activeStop].z:finishZ;
+  // Gentle checkpoint gates prevent accidentally missing a stop or the school.
+  if(bus.position.z<target-7){bus.position.z=target-7;if(speed>0)speed=0}
+  const near=Math.abs(bus.position.z-target)<8&&Math.abs(bus.position.x)<5.5;
+  $('#interaction').style.opacity=near?'1':'0';
+  if(near){$('#interaction-title').textContent=activeStop<3?stopData[activeStop].name:'Portão da escola';$('.interaction-sub').innerHTML=Math.abs(speed)<1.5?'Aperte <span class="action-key">E</span> para '+(activeStop<3?'embarcar':'concluir'):'Freie até parar &nbsp; · &nbsp; <span class="action-key">E</span>'}
+ }
+ const km=Math.round(Math.abs(speed)*3.6);$('#speed').textContent=km;$('#gear').textContent=speed<-.2?'R · RÉ':'D · DRIVE';
+ const desiredX=bus.position.x*.5;const desiredZ=bus.position.z+13.5;camera.position.x+=(desiredX-camera.position.x)*Math.min(1,dt*3.2);camera.position.y+=(8.2-camera.position.y)*Math.min(1,dt*2);camera.position.z+=(desiredZ-camera.position.z)*Math.min(1,dt*3.2);
+ lookTarget.set(bus.position.x*.22,1.25,bus.position.z-9);camera.lookAt(lookTarget);
+ // subtle suspension bounce and rolling wheels
+ if(started&&!won){bus.position.y=.02+Math.sin(time*.014)*Math.min(.035,Math.abs(speed)*.0015)}
+ renderer.render(scene,camera)
+}
+requestAnimationFrame(frame);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+</script></body></html>
